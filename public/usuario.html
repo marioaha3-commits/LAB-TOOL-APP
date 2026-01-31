@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reservar Equipo de Laboratorio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        select,
+        input[type="date"],
+        input[type="time"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        select:focus,
+        input[type="date"]:focus,
+        input[type="time"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+            font-size: 0.95em;
+        }
+
+        .alert.success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .loading {
+            text-align: center;
+            color: #667eea;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .icon {
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .time-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">🔬</div>
+        <h1>Reservar Equipo</h1>
+        <p class="subtitle">Sistema de Préstamo de Equipos de Laboratorio</p>
+        
+        <div id="alert" class="alert"></div>
+        
+        <form id="reservationForm">
+            <div class="form-group">
+                <label for="userName">👤 Nombre Completo:</label>
+                <input type="text" id="userName" required placeholder="Ej: Juan Pérez López">
+            </div>
+
+            <div class="form-group">
+                <label for="equipment">🔬 Equipo a Solicitar:</label>
+                <select id="equipment" required>
+                    <option value="">-- Selecciona un equipo --</option>
+                    <option value="Soxhlet">Soxhlet</option>
+                    <option value="Proteína automatizado">Proteína automatizado</option>
+                    <option value="Microkjeldhal">Microkjeldhal</option>
+                    <option value="Mufla">Mufla</option>
+                    <option value="Estufa secado verde">Estufa secado verde</option>
+                    <option value="Colorímetro">Colorímetro</option>
+                    <option value="DSC">DSC</option>
+                    <option value="Reométro">Reométro</option>
+                    <option value="Texturométro">Texturométro</option>
+                    <option value="Espectro">Espectro</option>
+                    <option value="Microlector">Microlector</option>
+                    <option value="Potenciómetro">Potenciómetro</option>
+                    <option value="Microscopio">Microscopio</option>
+                    <option value="Conductimetro">Conductimetro</option>
+                    <option value="Balanzas">Balanzas</option>
+                    <option value="Rotavapor/bomba vacío">Rotavapor/bomba vacío</option>
+                    <option value="Ultraturrax">Ultraturrax</option>
+                    <option value="Ultrasonido">Ultrasonido</option>
+                    <option value="Camara sellado">Camara sellado</option>
+                    <option value="Campana Lab 1">Campana Lab 1</option>
+                    <option value="Campana Lab 2">Campana Lab 2</option>
+                    <option value="Vernier">Vernier</option>
+                    <option value="Vernier digital">Vernier digital</option>
+                    <option value="Refractometro portátil">Refractometro portátil</option>
+                    <option value="Refractometro">Refractometro</option>
+                    <option value="Salinometro">Salinometro</option>
+                    <option value="Centrífuga Sorvall">Centrífuga Sorvall</option>
+                    <option value="Centrífuga gris">Centrífuga gris</option>
+                    <option value="Micro centrífuga">Micro centrífuga</option>
+                    <option value="Digestor fibra">Digestor fibra</option>
+                    <option value="Titrino">Titrino</option>
+                    <option value="Soxhlet automático">Soxhlet automático</option>
+                    <option value="Micropipetas">Micropipetas</option>
+                    <option value="Medidor activdad agua">Medidor activdad agua</option>
+                    <option value="Agitador orbital">Agitador orbital</option>
+                    <option value="Milkoscan">Milkoscan</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="date">📅 Fecha:</label>
+                <input type="date" id="date" required>
+            </div>
+
+            <div class="form-group">
+                <label>⏰ Horario:</label>
+                <div class="time-inputs">
+                    <div>
+                        <input type="time" id="startTime" required placeholder="Inicio">
+                    </div>
+                    <div>
+                        <input type="time" id="endTime" required placeholder="Fin">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn">Reservar Equipo</button>
+        </form>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Conectar con Socket.IO
+        const socket = io();
+
+        // Configurar fecha mínima (hoy)
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date').min = today;
+
+        // Mostrar alerta
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert ${type} show`;
+            
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+
+        // Manejar envío del formulario
+        document.getElementById('reservationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Procesando...';
+
+            const formData = {
+                userName: document.getElementById('userName').value.trim(),
+                equipment: document.getElementById('equipment').value,
+                date: document.getElementById('date').value,
+                startTime: document.getElementById('startTime').value,
+                endTime: document.getElementById('endTime').value
+            };
+
+            try {
+                const response = await fetch('/api/reservations', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('✅ ¡Reserva realizada exitosamente! Tu equipo ha sido reservado.', 'success');
+                    this.reset();
+                } else {
+                    showAlert('❌ ' + data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('❌ Error al conectar con el servidor. Intenta nuevamente.', 'error');
+                console.error('Error:', error);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Reservar Equipo';
+            }
+        });
+
+        // Escuchar eventos del servidor
+        socket.on('connect', () => {
+            console.log('Conectado al servidor');
+        });
+
+        socket.on('disconnect', () => {
+            console.log('Desconectado del servidor');
+        });
+    </script>
+</body>
+</html>

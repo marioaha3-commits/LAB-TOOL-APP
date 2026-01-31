@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Laboratorio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #d4edda;
+            color: #155724;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-top: 15px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #28a745;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border-left: 5px solid #667eea;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-icon {
+            font-size: 2.5em;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95em;
+            margin-top: 5px;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        input[type="date"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .section-title {
+            color: #667eea;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .calendar {
+            display: grid;
+            gap: 15px;
+        }
+
+        .reservation-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .reservation-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        .reservation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .reservation-user {
+            font-weight: 700;
+            color: #333;
+            font-size: 1.15em;
+        }
+
+        .reservation-date {
+            background: #667eea;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .reservation-details {
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .equipment-name {
+            font-weight: 600;
+            color: #764ba2;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        .time-slot {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .created-time {
+            color: #999;
+            font-size: 0.85em;
+            font-style: italic;
+            margin-top: 8px;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            margin-top: 12px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+
+        .no-reservations {
+            text-align: center;
+            color: #999;
+            padding: 60px 20px;
+            font-style: italic;
+            font-size: 1.1em;
+        }
+
+        .no-reservations-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .alert.success {
+            background-color: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+
+            .reservation-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👩‍💼 Panel de Administración</h1>
+            <p class="subtitle">Sistema de Préstamo de Equipos de Laboratorio</p>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>Conectado - Actualizaciones en tiempo real</span>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon">📊</div>
+                </div>
+                <div class="stat-number" id="totalReservations">0</div>
+                <div class="stat-label">Total de Reservas</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon">📅</div>
+                </div>
+                <div class="stat-number" id="todayReservations">0</div>
+                <div class="stat-label">Reservas Hoy</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon">🔬</div>
+                </div>
+                <div class="stat-number" id="activeEquipment">0</div>
+                <div class="stat-label">Equipos Reservados</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-header">
+                    <div class="stat-icon">👥</div>
+                </div>
+                <div class="stat-number" id="uniqueUsers">0</div>
+                <div class="stat-label">Usuarios Activos</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <h2 class="section-title">📅 Calendario de Reservas</h2>
+            
+            <div id="alert" class="alert"></div>
+
+            <div class="controls">
+                <div class="filter-group">
+                    <label for="filterDate">Filtrar por Fecha:</label>
+                    <input type="date" id="filterDate">
+                </div>
+                <div class="filter-group">
+                    <label for="filterEquipment">Filtrar por Equipo:</label>
+                    <select id="filterEquipment">
+                        <option value="">Todos los equipos</option>
+                        <option value="Soxhlet">Soxhlet</option>
+                        <option value="Proteína automatizado">Proteína automatizado</option>
+                        <option value="Microkjeldhal">Microkjeldhal</option>
+                        <option value="Mufla">Mufla</option>
+                        <option value="Estufa secado verde">Estufa secado verde</option>
+                        <option value="Colorímetro">Colorímetro</option>
+                        <option value="DSC">DSC</option>
+                        <option value="Reométro">Reométro</option>
+                        <option value="Texturométro">Texturométro</option>
+                        <option value="Espectro">Espectro</option>
+                        <option value="Microlector">Microlector</option>
+                        <option value="Potenciómetro">Potenciómetro</option>
+                        <option value="Microscopio">Microscopio</option>
+                        <option value="Conductimetro">Conductimetro</option>
+                        <option value="Balanzas">Balanzas</option>
+                        <option value="Rotavapor/bomba vacío">Rotavapor/bomba vacío</option>
+                        <option value="Ultraturrax">Ultraturrax</option>
+                        <option value="Ultrasonido">Ultrasonido</option>
+                        <option value="Camara sellado">Camara sellado</option>
+                        <option value="Campana Lab 1">Campana Lab 1</option>
+                        <option value="Campana Lab 2">Campana Lab 2</option>
+                        <option value="Vernier">Vernier</option>
+                        <option value="Vernier digital">Vernier digital</option>
+                        <option value="Refractometro portátil">Refractometro portátil</option>
+                        <option value="Refractometro">Refractometro</option>
+                        <option value="Salinometro">Salinometro</option>
+                        <option value="Centrífuga Sorvall">Centrífuga Sorvall</option>
+                        <option value="Centrífuga gris">Centrífuga gris</option>
+                        <option value="Micro centrífuga">Micro centrífuga</option>
+                        <option value="Digestor fibra">Digestor fibra</option>
+                        <option value="Titrino">Titrino</option>
+                        <option value="Soxhlet automático">Soxhlet automático</option>
+                        <option value="Micropipetas">Micropipetas</option>
+                        <option value="Medidor activdad agua">Medidor activdad agua</option>
+                        <option value="Agitador orbital">Agitador orbital</option>
+                        <option value="Milkoscan">Milkoscan</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="calendar" class="calendar">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Cargando reservas...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Conectar con Socket.IO
+        const socket = io();
+
+        let reservations = [];
+
+        // Formatear fecha
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            return new Date(dateString + 'T00:00:00').toLocaleDateString('es-MX', options);
+        }
+
+        // Formatear fecha y hora de creación
+        function formatCreatedAt(isoString) {
+            const date = new Date(isoString);
+            return date.toLocaleString('es-MX', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Mostrar alerta
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert ${type} show`;
+            
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+
+        // Actualizar estadísticas
+        function updateStats() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayReservations = reservations.filter(r => r.date === today).length;
+            const uniqueEquipment = new Set(reservations.map(r => r.equipment)).size;
+            const uniqueUsers = new Set(reservations.map(r => r.userName)).size;
+
+            document.getElementById('totalReservations').textContent = reservations.length;
+            document.getElementById('todayReservations').textContent = todayReservations;
+            document.getElementById('activeEquipment').textContent = uniqueEquipment;
+            document.getElementById('uniqueUsers').textContent = uniqueUsers;
+        }
+
+        // Actualizar calendario
+        function updateCalendar() {
+            const calendar = document.getElementById('calendar');
+            const filterDate = document.getElementById('filterDate').value;
+            const filterEquipment = document.getElementById('filterEquipment').value;
+
+            let filteredReservations = [...reservations];
+
+            // Aplicar filtros
+            if (filterDate) {
+                filteredReservations = filteredReservations.filter(r => r.date === filterDate);
+            }
+            if (filterEquipment) {
+                filteredReservations = filteredReservations.filter(r => r.equipment === filterEquipment);
+            }
+
+            // Ordenar por fecha y hora
+            filteredReservations.sort((a, b) => {
+                const dateCompare = new Date(a.date) - new Date(b.date);
+                if (dateCompare !== 0) return dateCompare;
+                return a.startTime.localeCompare(b.startTime);
+            });
+
+            if (filteredReservations.length === 0) {
+                calendar.innerHTML = `
+                    <div class="no-reservations">
+                        <div class="no-reservations-icon">📭</div>
+                        <p>No hay reservas para los filtros seleccionados</p>
+                    </div>
+                `;
+                return;
+            }
+
+            calendar.innerHTML = filteredReservations.map(reservation => `
+                <div class="reservation-card">
+                    <div class="reservation-header">
+                        <span class="reservation-user">👤 ${reservation.userName}</span>
+                        <span class="reservation-date">${formatDate(reservation.date)}</span>
+                    </div>
+                    <div class="reservation-details">
+                        <div class="equipment-name">🔬 ${reservation.equipment}</div>
+                        <div class="time-slot">⏰ ${reservation.startTime} - ${reservation.endTime}</div>
+                        <div class="created-time">Creada: ${formatCreatedAt(reservation.createdAt)}</div>
+                        <button class="delete-btn" onclick="deleteReservation(${reservation.id})">
+                            🗑️ Eliminar Reserva
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Eliminar reserva
+        async function deleteReservation(id) {
+            if (!confirm('¿Estás segura de que deseas eliminar esta reserva?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/reservations/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('✅ Reserva eliminada exitosamente', 'success');
+                } else {
+                    showAlert('❌ ' + data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('❌ Error al eliminar la reserva', 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        // Cargar reservas iniciales
+        async function loadReservations() {
+            try {
+                const response = await fetch('/api/reservations');
+                reservations = await response.json();
+                updateCalendar();
+                updateStats();
+            } catch (error) {
+                console.error('Error al cargar reservas:', error);
+                showAlert('❌ Error al cargar las reservas', 'error');
+            }
+        }
+
+        // Escuchar eventos de Socket.IO
+        socket.on('connect', () => {
+            console.log('Conectado al servidor en tiempo real');
+        });
+
+        socket.on('initialData', (data) => {
+            reservations = data;
+            updateCalendar();
+            updateStats();
+        });
+
+        socket.on('reservationCreated', (newReservation) => {
+            console.log('Nueva reserva recibida:', newReservation);
+            reservations.push(newReservation);
+            updateCalendar();
+            updateStats();
+            showAlert('🆕 Nueva reserva agregada en tiempo real', 'success');
+        });
+
+        socket.on('reservationDeleted', (id) => {
+            console.log('Reserva eliminada:', id);
+            reservations = reservations.filter(r => r.id !== id);
+            updateCalendar();
+            updateStats();
+        });
+
+        socket.on('disconnect', () => {
+            console.log('Desconectado del servidor');
+            showAlert('⚠️ Conexión perdida. Intentando reconectar...', 'error');
+        });
+
+        // Filtros en tiempo real
+        document.getElementById('filterDate').addEventListener('change', updateCalendar);
+        document.getElementById('filterEquipment').addEventListener('change', updateCalendar);
+
+        // Cargar datos al iniciar
+        loadReservations();
+    </script>
+</body>
+</html>
